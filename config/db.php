@@ -1,54 +1,32 @@
+
 <?php
 
 /*
 |--------------------------------------------------------------------------
 | Database Configuration
 |--------------------------------------------------------------------------
-| Railway:
-| Uses MYSQLHOST, MYSQLPORT, MYSQLUSER, MYSQLPASSWORD, MYSQLDATABASE
-|
-| Local XAMPP:
-| Falls back to localhost / root / empty password / library_db
+| Supports Railway MySQL and Local XAMPP
 |--------------------------------------------------------------------------
 */
 
-$host = getenv('MYSQLHOST');
-$port = getenv('MYSQLPORT');
-$user = getenv('MYSQLUSER');
+$host = getenv('MYSQLHOST') ?: 'localhost';
+$port = getenv('MYSQLPORT') ?: 3306;
+$user = getenv('MYSQLUSER') ?: 'root';
 $password = getenv('MYSQLPASSWORD');
-$database = getenv('MYSQLDATABASE');
-
-/*
-|--------------------------------------------------------------------------
-| Local XAMPP fallback
-|--------------------------------------------------------------------------
-*/
-
-if (empty($host)) {
-    $host = 'localhost';
-}
-
-if (empty($port)) {
-    $port = 3306;
-}
-
-if (empty($user)) {
-    $user = 'root';
-}
 
 if ($password === false) {
     $password = '';
 }
 
-if (empty($database)) {
-    $database = 'library_db';
-}
+$database = getenv('MYSQLDATABASE') ?: 'library_db';
 
 /*
 |--------------------------------------------------------------------------
 | Database Connection
 |--------------------------------------------------------------------------
 */
+
+mysqli_report(MYSQLI_REPORT_OFF);
 
 $mysqli = new mysqli(
     $host,
@@ -59,7 +37,10 @@ $mysqli = new mysqli(
 );
 
 if ($mysqli->connect_errno) {
-    die("Database connection failed: " . $mysqli->connect_error);
+    error_log("Database connection error: " . $mysqli->connect_error);
+    die("Database connection failed. Please check database configuration.");
 }
 
-$mysqli->set_charset("utf8mb4");
+$mysqli->set_charset('utf8mb4');
+
+?>
