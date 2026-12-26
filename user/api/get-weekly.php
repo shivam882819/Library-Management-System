@@ -1,4 +1,3 @@
-
 <?php
 require_once "../../includes/security.php";
 library_system_bootstrap();
